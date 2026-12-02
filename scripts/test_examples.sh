@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+"$repo_dir/scripts/build_examples.sh"
+bin_dir="$repo_dir/build/examples"
+tests=0
+
+expect_output() {
+    local program=$1 input=$2 pattern=$3 output
+
+    if ! output=$(printf '%s' "$input" | "$bin_dir/$program" 2>&1) ||
+        ! grep -Eq -- "$pattern" <<< "$output"; then
+        printf 'FAIL %s (expected %s)\n%s\n' "$program" "$pattern" "$output" >&2
+        exit 1
+    fi
+    ((tests += 1))
+}
+
+expect_failure() {
+    local program=$1 input=$2 message=$3 output
+
+    if output=$(printf '%s' "$input" | "$bin_dir/$program" 2>&1) || [[ "$output" != *"$message"* ]]; then
+        printf 'FAIL %s (expected failure with %s)\n%s\n' "$program" "$message" "$output" >&2
+        exit 1
+    fi
+    ((tests += 1))
+}
+
+expect_block() {
+    local program=$1 input=$2 block=$3 output
+
+    if ! output=$(printf '%s' "$input" | "$bin_dir/$program" 2>&1) ||
+        [[ $'\n'$output$'\n' != *$'\n'"$block"$'\n'* ]]; then
+        printf 'FAIL %s (expected output block)\n%s\nOutput:\n%s\n' "$program" "$block" "$output" >&2
+        exit 1
+    fi
+    ((tests += 1))
+}
+
+fundamentals=lessons/01-fundamentals
+expect_output "$fundamentals/hello_world" '' 'Hello, World!'
+expect_output "$fundamentals/variables" '' 'Topic:[[:space:]]*Fortran fundamentals'
+expect_output "$fundamentals/data_types" '' 'Logical:[[:space:]]*T'
+expect_output "$fundamentals/input_output" $'Sample Student\n23.5\n' 'Temperature:[[:space:]]*23\.5'
+expect_output "$fundamentals/formatted_output" '' 'Temperature: +21\.38 deg C'
+expect_output exercises/01-fundamentals/introduction '' 'Above us, only stars'
+
+mathematics=lessons/02-mathematics
+expect_output "$mathematics/arithmetic" '' 'Division:[[:space:]]*5\.0'
+expect_output "$mathematics/math_functions" '' 'Base-10 logarithm:[[:space:]]*2\.0'
+expect_output "$mathematics/precision" '' 'Double precision epsilon:[[:space:]]*2\.220446[0-9]+E-016'
+expect_output "$mathematics/unit_conversion" $'1000\n100\n' 'Kilometers:[[:space:]]*1\.0'
+expect_output "$mathematics/unit_conversion" $'0.3048\n0\n' 'Feet:[[:space:]]*1\.0'
+expect_output "$mathematics/unit_conversion" $'1000\n100\n' 'Kelvin:[[:space:]]*373\.(149999|150000)'
+expect_output "$mathematics/unit_conversion" $'1000\n100\n' 'Fahrenheit:[[:space:]]*212\.0'
+expect_output "$mathematics/circle_area" $'2\n' 'Area: +1\.2566371E\+01 m\^2'
+expect_failure "$mathematics/circle_area" $'-1\n' 'Radius is outside the supported range.'
+
+conditions=lessons/03-conditions
+expect_output "$conditions/measurement_validation" $'80\n' '^Within the example range$'
+expect_output "$conditions/measurement_validation" $'120.1\n' '^Outside the example range$'
+expect_output "$conditions/measurement_validation" $'NaN\n' '^Invalid reading$'
+expect_output "$conditions/measurement_validation" $'bad\n' '^Invalid reading$'
+expect_output "$conditions/temperature_classification" $'-1\n' '^Below freezing$'
+expect_output "$conditions/temperature_classification" $'0\n' '^Moderate$'
+expect_output "$conditions/temperature_classification" $'30\n' '^Hot$'
+expect_failure "$conditions/temperature_classification" $'-274\n' 'Temperature is below absolute zero.'
+expect_output "$conditions/logical_expressions" '' '^Recording allowed: T$'
+expect_output "$conditions/scientific_calculator" $'/\n9\n4\n' 'Result: +2\.25000000E\+00'
+expect_output "$conditions/scientific_calculator" $'sqrt\n25\n' 'Result: +5\.00000000E\+00'
+expect_failure "$conditions/scientific_calculator" $'/\n1\n0\n' 'Division by zero.'
+expect_failure "$conditions/scientific_calculator" $'log\n0\n' 'Logarithm requires a positive operand.'
+expect_failure "$conditions/scientific_calculator" $'sqrt\n-1\n' 'Square root requires a nonnegative operand.'
+expect_failure "$conditions/scientific_calculator" $'^\n' 'Unknown operation.'
+
+loops=lessons/04-loops
+expect_output "$loops/arithmetic_mean" '' 'Mean: +7\.00 deg C'
+expect_output "$loops/summation" '' '^Loop sum: 55$'
+expect_output "$loops/summation" '' '^Formula sum: 55$'
+expect_output "$loops/nested_loops" '' '^ +3 +6 +9 +12$'
+expect_output "$loops/geometric_series" '' '^Partial sum: +1\.992187500$'
+expect_output "$loops/iterative_square_root" '' '^Estimated square root: +1\.414213562373$'
+
+arrays=lessons/05-arrays
+expect_output "$arrays/array_sections" '' '^Count: 5$'
+expect_output "$arrays/array_sections" '' '^First reading in deg C:[[:space:]]*18\.0$'
+expect_output "$arrays/array_sections" '' '^Section \(1:5:2\) in deg C: 18\.0 22\.0 26\.0$'
+expect_output "$arrays/array_sections" '' '^Sum in deg C:[[:space:]]*110\.0$'
+expect_output "$arrays/array_sections" '' '^Last reading in K:[[:space:]]*299\.15$'
+expect_output "$arrays/measurement_statistics" '' '^Minimum in mV:[[:space:]]*98\.00$'
+expect_output "$arrays/measurement_statistics" '' '^Maximum in mV:[[:space:]]*102\.00$'
+expect_output "$arrays/measurement_statistics" '' '^Mean in mV:[[:space:]]*100\.00$'
+expect_output "$arrays/measurement_statistics" '' '^Sample standard deviation in mV:[[:space:]]*2\.00$'
+
+vectors=lessons/06-vectors
+expect_output "$vectors/dot_products" '' '^Positive dot product \(intrinsic, loop\): +20\.00 +20\.00$'
+expect_output "$vectors/dot_products" '' '^Orthogonal dot product \(intrinsic, loop\): +0\.00 +0\.00$'
+expect_output "$vectors/dot_products" '' '^Mismatched vectors: vectors must have equal sizes\.$'
+expect_output "$vectors/vector_geometry" '' '^Lever plus itself in m: +6\.00 +8\.00 +0\.00$'
+expect_output "$vectors/vector_geometry" '' '^Lever minus \[1, 0, 0\] in m: +2\.00 +4\.00 +0\.00$'
+expect_output "$vectors/vector_geometry" '' '^Half lever in m: +1\.50 +2\.00 +0\.00$'
+expect_output "$vectors/vector_geometry" '' '^Lever length in m: +5\.00$'
+expect_output "$vectors/vector_geometry" '' '^Lever direction: +0\.60 +0\.80 +0\.00$'
+expect_output "$vectors/vector_geometry" '' '^Angle in deg: +36\.8699$'
+expect_output "$vectors/vector_geometry" '' '^Torque in N m: +0\.00 +0\.00 +15\.00$'
+
+matrices=lessons/07-matrices
+expect_block "$matrices/matrix_operations" '' $'A plus increments 2x3\n 2 3 4\n 5 6 7'
+expect_block "$matrices/matrix_operations" '' $'Transpose of A 3x2\n 1 4\n 2 5\n 3 6'
+expect_block "$matrices/matrix_operations" '' $'A times identity 2x3\n 1 2 3\n 4 5 6'
+expect_block "$matrices/matrix_operations" '' $'A times B (matmul) 2x2\n 58 64\n 139 154'
+expect_block "$matrices/matrix_operations" '' $'A times B (manual) 2x2\n 58 64\n 139 154'
+expect_output "$matrices/matrix_operations" '' '^Incompatible matrix shapes rejected\.$'
+
+procedures=lessons/08-procedures
+expect_output "$procedures/kinetic_energy" '' '^First trial in J:[[:space:]]*9\.00$'
+expect_output "$procedures/kinetic_energy" '' '^Second trial in J:[[:space:]]*8\.00$'
+expect_output "$procedures/kinetic_energy" '' '^Stationary trial in J:[[:space:]]*0\.00$'
+expect_output "$procedures/kinetic_energy" '' '^Negative mass rejected\.$'
+expect_output "$procedures/kinetic_energy" '' '^Missing speed rejected\.$'
+expect_output "$procedures/kinetic_energy" '' '^Total in J:[[:space:]]*17\.00$'
+
+modules=lessons/09-modules
+expect_output "$modules/angle_report" '' '^Reading 7:[[:space:]]*90\.000 deg$'
+expect_output "$modules/angle_report" '' '^Reading in rad:[[:space:]]*1\.570796327$'
+expect_output "$modules/angle_report" '' '^Half-turn in deg:[[:space:]]*180\.000$'
+expect_output "$modules/angle_report" '' '^Negative quarter-turn in deg:[[:space:]]*-90\.000$'
+
+files=lessons/10-file-io
+csv_work=$(mktemp -d "$bin_dir/csv.XXXXXX")
+trap 'rm -rf "$csv_work"' EXIT
+csv_program="$bin_dir/$files/summarize_scores"
+fixture="$csv_work/scores.csv"
+csv="$csv_work/summary.csv"
+
+printf 'id,score\n1,6\n2,7.5\n3,9\n4,7.5\n' > "$fixture"
+"$csv_program" "$fixture" "$csv"
+expected=$'metric,value\ncount,4\nminimum,6.000\nmaximum,9.000\nmean,7.500'
+if [[ $(cat "$csv") != "$expected" ]]; then
+    printf 'FAIL: unexpected score summary.\n' >&2
+    exit 1
+fi
+((tests += 1))
+
+expect_csv_failure() {
+    local input=$1 output_path=$2 message=$3 output
+
+    if output=$("$csv_program" "$input" "$output_path" 2>&1) || [[ "$output" != *"$message"* ]]; then
+        printf 'FAIL %s (expected %s)\n%s\n' "$csv_program" "$message" "$output" >&2
+        exit 1
+    fi
+    ((tests += 1))
+}
+
+printf 'id,score\n1,6\n2,7,5\n' > "$csv_work/malformed.csv"
+expect_csv_failure "$csv_work/malformed.csv" "$csv_work/rejected.csv" 'Invalid CSV record at line 3.'
+expect_csv_failure "$csv_work/missing.csv" "$csv_work/rejected.csv" 'Could not open input CSV'
+printf 'id,value\n1,6\n' > "$csv_work/header.csv"
+expect_csv_failure "$csv_work/header.csv" "$csv_work/rejected.csv" 'Expected header'
+test ! -e "$csv_work/rejected.csv"
+expect_csv_failure "$fixture" "$csv" 'Could not create output CSV'
+test "$(cat "$csv")" = "$expected"
+
+printf '%d lesson and exercise checks passed.\n' "$tests"
