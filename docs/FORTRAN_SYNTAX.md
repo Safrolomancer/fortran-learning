@@ -78,3 +78,7 @@ The CSV lesson reads each record as text and converts its fields with an interna
 ## Strings and characters
 
 See the worked examples for fixed and deferred lengths, concatenation, substring search, comparisons, and alignment. [Strings and characters](../lessons/11-strings/)
+
+## Dynamic memory allocation
+
+See how to allocate storage at run time, query allocation status, resize arrays through assignment, and transfer storage with `MOVE_ALLOC`. [Dynamic memory allocation](../lessons/13-dynamic-memory/)

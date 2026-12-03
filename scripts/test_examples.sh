@@ -205,4 +205,22 @@ expect_exact "$type_exercises/independent_copy" '' $'Chapter 1 original archived
 expect_exact "$type_exercises/first_unread" '' $'First unread = Types\nAll articles read.'
 expect_exact "$type_exercises/counter_api" '' $'Initial = 0\nAfter two increments = 2'
 
+memory=lessons/13-dynamic-memory
+expect_exact "$memory/allocation_status" '' \
+    $'Initially allocated = F\nAfter ALLOCATE = T\nTicket = 42\nAfter DEALLOCATE = F'
+expect_exact "$memory/runtime_array" $'4\n' $'Size = 4\nSum = 10'
+expect_exact "$memory/runtime_array" $'0\n' $'Size = 0\nSum = 0'
+expect_failure "$memory/runtime_array" $'-1\n' 'Length must be from 0 to 10.'
+expect_failure "$memory/runtime_array" $'11\n' 'Length must be from 0 to 10.'
+expect_failure "$memory/runtime_array" $'bad\n' 'Expected an integer length.'
+expect_exact "$memory/reallocation" '' $'Original size = 2\nNew size = 3\nValues = 2 4 6'
+expect_exact "$memory/local_lifetime" '' $'Allocated on entry = F\nBuffer size = 2\nAllocated on entry = F\nBuffer size = 3'
+expect_exact "$memory/transfer_allocation" '' $'Pending allocated = F\nCurrent allocated = T\nCurrent values = 10 20 30'
+
+memory_exercises=exercises/13-dynamic-memory
+expect_exact "$memory_exercises/runtime_table" $'2 3\n' $'Shape = 2 x 3\nElement count = 6\nSum = 6'
+expect_exact "$memory_exercises/runtime_table" $'0 3\n' $'Shape = 0 x 3\nElement count = 0\nSum = 0'
+expect_exact "$memory_exercises/resize_list" '' $'Values = 4 7 9\nExpanded allocated = F'
+expect_exact "$memory_exercises/replace_values" '' $'Allocated before call = T\nAllocated on entry = F\nNew values = 0 0 0'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"
