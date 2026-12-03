@@ -25,7 +25,7 @@ if (( $# > 0 )); then
     source_dirs=("lessons/$1" "exercises/$1")
 fi
 
-find "${source_dirs[@]}" -type d \( -name support -o -name optional \) -prune -o \
+find "${source_dirs[@]}" -type d \( -name support -o -name optional -o -name failures \) -prune -o \
     -type f -name '*.f90' ! -path 'lessons/09-modules/angle_math.f90' -print0 |
 while IFS= read -r -d '' source_file; do
     sources=("$repo_dir/$source_file")
@@ -36,6 +36,9 @@ while IFS= read -r -d '' source_file; do
         lessons/18-advanced-modern-fortran/submodule_report.f90)
             support="$repo_dir/lessons/18-advanced-modern-fortran/support"
             sources=("$support/doubling_api.f90" "$support/doubling_impl.f90" "${sources[@]}")
+            ;;
+        lessons/20-debugging-and-testing/*.f90)
+            sources=("$repo_dir/lessons/20-debugging-and-testing/support/switch_api.f90" "${sources[@]}")
             ;;
     esac
     executable="$build_dir/${source_file%.f90}"

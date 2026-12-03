@@ -382,4 +382,21 @@ expect_exact "$modern_exercises/offset_section" '' 'Updated = 4 3 3 5 5'
 expect_exact lessons/19-parallel-fundamentals/independent_loops '' $'Values = 3 5 7 9\nResults agree = T'
 expect_exact exercises/19-parallel-fundamentals/concurrent_mask '' 'Values = 0 8 0 6'
 
+debugging=lessons/20-debugging-and-testing
+expect_exact "$debugging/validated_switch" '' 'Active = T' on
+expect_exact "$debugging/validated_switch" '' 'Active = F' off
+expect_status "$debugging/validated_switch" '' 2 'Expected on or off.' maybe
+expect_status "$debugging/validated_switch" '' 1 'Supply one switch token of at most 16 characters.'
+expect_status "$debugging/validated_switch" '' 1 'Supply one switch token of at most 16 characters.' on off
+expect_exact "$debugging/unit_checks" '' 'Switch unit checks passed.'
+expect_exact "$debugging/integration_checks" '' 'File and parser work together.'
+expect_exact "$debugging/regression_checks" '' 'Empty and partial tokens rejected.'
+debugging_exercises=exercises/20-debugging-and-testing
+expect_exact "$debugging_exercises/safe_index" $'2\n' 'Value = 20'
+expect_status "$debugging_exercises/safe_index" $'4\n' 1 'Expected an index from 1 to 3.'
+expect_status "$debugging_exercises/safe_index" $'bad\n' 1 'Expected an index from 1 to 3.'
+expect_status "$debugging_exercises/safe_index" '' 1 'Expected an index from 1 to 3.'
+expect_exact "$debugging_exercises/check_clip" '' 'Clip checks passed.'
+expect_exact "$debugging_exercises/regression_mean" '' 'Mean = 1.5'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"

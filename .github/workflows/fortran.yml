@@ -20,6 +20,8 @@ jobs:
           gfortran --version
       - name: Compile and test lessons and exercises
         run: ./scripts/test_examples.sh
+      - name: Check expected compiler and runtime diagnostics
+        run: ./scripts/test_diagnostics.sh
       - name: Test optional OpenMP and single-image coarrays
         run: |
           ./scripts/test_examples.sh --openmp
