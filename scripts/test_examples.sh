@@ -5,9 +5,23 @@ export LC_ALL=C
 export GFORTRAN_ERROR_BACKTRACE=0
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-"$repo_dir/scripts/build_examples.sh"
-bin_dir="$repo_dir/build/examples"
+source "$repo_dir/scripts/fortran.sh"
+select_fortran_mode "${1:-}"
+if (( $# > 1 )) || { (( $# == 1 )) && [[ "$fortran_mode" == standard ]]; }; then
+    printf 'Usage: %s [--openmp|--coarray=single|--coarray=lib]\n' "${0##*/}" >&2
+    exit 2
+fi
+"$repo_dir/scripts/build_examples.sh" "$@"
+bin_dir="$build_dir"
 tests=0
+
+run_example() {
+    if [[ "$fortran_mode" == coarray-lib ]]; then
+        "${CAFRUN:-cafrun}" -n 2 "$@"
+    else
+        "$@"
+    fi
+}
 
 expect_output() {
     local program=$1 input=$2 pattern=$3
@@ -19,7 +33,7 @@ expect_pattern() {
     local program=$1 input=$2 expected_status=$3 pattern=$4 output status=0
     shift 4
 
-    output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) || status=$?
+    output=$(printf '%s' "$input" | run_example "$bin_dir/$program" "$@" 2>&1) || status=$?
     if [[ "$status" != "$expected_status" ]] ||
         ! grep -Eq -- "$pattern" <<< "$output"; then
         printf 'FAIL %s (expected status %s and pattern %s, got status %s)\n%s\n' \
@@ -33,7 +47,7 @@ expect_failure() {
     local program=$1 input=$2 message=$3 output
     shift 3
 
-    if output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) || [[ "$output" != *"$message"* ]]; then
+    if output=$(printf '%s' "$input" | run_example "$bin_dir/$program" "$@" 2>&1) || [[ "$output" != *"$message"* ]]; then
         printf 'FAIL %s (expected failure with %s)\n%s\n' "$program" "$message" "$output" >&2
         exit 1
     fi
@@ -43,7 +57,7 @@ expect_failure() {
 expect_block() {
     local program=$1 input=$2 block=$3 output
 
-    if ! output=$(printf '%s' "$input" | "$bin_dir/$program" 2>&1) ||
+    if ! output=$(printf '%s' "$input" | run_example "$bin_dir/$program" 2>&1) ||
         [[ $'\n'$output$'\n' != *$'\n'"$block"$'\n'* ]]; then
         printf 'FAIL %s (expected output block)\n%s\nOutput:\n%s\n' "$program" "$block" "$output" >&2
         exit 1
@@ -61,7 +75,7 @@ expect_status() {
     local program=$1 input=$2 expected_status=$3 expected=$4 output status=0
     shift 4
 
-    output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) || status=$?
+    output=$(printf '%s' "$input" | run_example "$bin_dir/$program" "$@" 2>&1) || status=$?
     if [[ "$status" != "$expected_status" || "$output" != "$expected" ]]; then
         printf 'FAIL %s\nExpected (status %s):\n%s\nOutput (status %s):\n%s\n' \
             "$program" "$expected_status" "$expected" "$status" "$output" >&2
@@ -69,6 +83,36 @@ expect_status() {
     fi
     ((tests += 1))
 }
+
+case "$fortran_mode" in
+    openmp)
+        export OMP_NUM_THREADS=2 OMP_DYNAMIC=FALSE OMP_THREAD_LIMIT=2
+        openmp=lessons/19-parallel-fundamentals/optional/openmp
+        expect_exact "$openmp/thread_team" '' 'Threads in team = 2'
+        expect_exact "$openmp/parallel_loop" '' 'Squares = 1 4 9 16'
+        expect_exact "$openmp/reduction_total" '' 'Total = 20'
+        expect_exact "$openmp/synchronized_counter" '' 'Completed updates = 2'
+        export OMP_NUM_THREADS=1
+        expect_exact "$openmp/thread_team" '' 'Threads in team = 1'
+        expect_exact "$openmp/synchronized_counter" '' 'Completed updates = 1'
+        expect_exact exercises/19-parallel-fundamentals/optional/openmp/count_matches '' 'Matches = 2'
+        export OMP_NUM_THREADS=2
+        expect_exact exercises/19-parallel-fundamentals/optional/openmp/count_matches '' 'Matches = 2'
+        ;;
+    coarray-single|coarray-lib)
+        if [[ "$fortran_mode" == coarray-single ]]; then
+            expect_exact lessons/19-parallel-fundamentals/optional/coarray/image_values '' $'Images = 1\nTotal = 1'
+            expect_exact exercises/19-parallel-fundamentals/optional/coarray/next_image '' 'Neighbor tag = 10'
+        else
+            expect_exact lessons/19-parallel-fundamentals/optional/coarray/image_values '' $'Images = 2\nTotal = 3'
+            expect_exact exercises/19-parallel-fundamentals/optional/coarray/next_image '' 'Neighbor tag = 20'
+        fi
+        ;;
+esac
+if [[ "$fortran_mode" != standard ]]; then
+    printf '%d %s checks passed.\n' "$tests" "$fortran_mode"
+    exit 0
+fi
 
 fundamentals=lessons/01-fundamentals
 expect_output "$fundamentals/hello_world" '' 'Hello, World!'
@@ -334,5 +378,8 @@ modern_exercises=exercises/18-advanced-modern-fortran
 expect_exact "$modern_exercises/report_value" '' $'Integer = 5\nText = draft\nUnsupported type'
 expect_exact "$modern_exercises/transfer_buffer" '' $'Pending allocated = F\nCurrent sum = 300'
 expect_exact "$modern_exercises/offset_section" '' 'Updated = 4 3 3 5 5'
+
+expect_exact lessons/19-parallel-fundamentals/independent_loops '' $'Values = 3 5 7 9\nResults agree = T'
+expect_exact exercises/19-parallel-fundamentals/concurrent_mask '' 'Values = 0 8 0 6'
 
 printf '%d lesson and exercise checks passed.\n' "$tests"
