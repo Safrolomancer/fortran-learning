@@ -74,3 +74,7 @@ A derived type groups related fields. The constructor `angle_reading(7, 90.0_rea
 Use `open(newunit=unit, ...)` to let the runtime choose a unit number. Use `status='old'` and `action='read'` for an existing input file or `status='new'` and `action='write'` to create an output file. Check `iostat` after opening, reading, writing, and closing. The optional `iomsg` describes I/O failures. `iostat_end` from `iso_fortran_env` marks end of file.
 
 The CSV lesson reads each record as text and converts its fields with an internal `read`. With `advance='no'`, a read into a 129-character buffer must return `iostat_eor` for the record to fit within the 128-character limit. [File I/O lesson](../lessons/10-file-io/)
+
+## Strings and characters
+
+See the worked examples for fixed and deferred lengths, concatenation, substring search, comparisons, and alignment. [Strings and characters](../lessons/11-strings/)
