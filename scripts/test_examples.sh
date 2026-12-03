@@ -296,4 +296,17 @@ printf 'Fortran practice\n' | cmp - "$test_dir/new note.txt"
 expect_output "$error_exercises/release_buffer" '' '^Deallocation failed\. .+$'
 expect_output "$error_exercises/release_buffer" '' '^Buffer allocated = F$'
 
+oop=lessons/16-object-oriented-programming
+expect_exact "$oop/encapsulation" '' $'Title = Fortran\nPages = 1'
+expect_exact "$oop/extension" '' $'Inherited number = 7\nOwner = Ada'
+expect_exact "$oop/overriding" '' $'Message\nReminder'
+expect_exact "$oop/deferred_binding" '' 'Result = 13'
+expect_exact "$oop/select_message" '' $'Tag = draft\nRecord = 2'
+expect_exact "$oop/finalization" '' $'Session in use\nFinalizing session 7\nAfter block'
+expect_exact "$oop/composition" '' $'Folder label = Notes\nItems = 2'
+oop_exercises=exercises/16-object-oriented-programming
+expect_exact "$oop_exercises/bounded_counter" '' 'Count = 2'
+expect_exact "$oop_exercises/scoring_rules" '' $'Score = 3\nScore = 6'
+expect_exact "$oop_exercises/buffer_lifetime" '' $'Releasing elements = 3\nAllocated = F'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"
