@@ -6,8 +6,8 @@ ulimit -c 0
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo_dir/scripts/fortran.sh"
-select_fortran_mode
-fortran_flags+=(-g -O0 -Wconversion -fbacktrace -ffpe-trap=invalid,zero,overflow)
+select_fortran_options
+fortran_flags+=(-Wconversion -ffpe-trap=invalid,zero,overflow)
 failures="$repo_dir/lessons/20-debugging-and-testing/failures"
 mkdir -p "$repo_dir/build"
 diagnostic_dir=$(mktemp -d "$repo_dir/build/diagnostics.XXXXXX")

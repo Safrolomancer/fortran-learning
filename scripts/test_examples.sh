@@ -6,9 +6,8 @@ export GFORTRAN_ERROR_BACKTRACE=0
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo_dir/scripts/fortran.sh"
-select_fortran_mode "${1:-}"
-if (( $# > 1 )) || { (( $# == 1 )) && [[ "$fortran_mode" == standard ]]; }; then
-    printf 'Usage: %s [--openmp|--coarray=single|--coarray=lib]\n' "${0##*/}" >&2
+if ! select_fortran_options "$@" || [[ -n "$topic" ]]; then
+    printf 'Usage: %s [--debug|--release] [--openmp|--coarray=single|--coarray=lib]\n' "${0##*/}" >&2
     exit 2
 fi
 "$repo_dir/scripts/build_examples.sh" "$@"
@@ -398,5 +397,18 @@ expect_status "$debugging_exercises/safe_index" $'bad\n' 1 'Expected an index fr
 expect_status "$debugging_exercises/safe_index" '' 1 'Expected an index from 1 to 3.'
 expect_exact "$debugging_exercises/check_clip" '' 'Clip checks passed.'
 expect_exact "$debugging_exercises/regression_mean" '' 'Mean = 1.5'
+
+optimisation=lessons/21-compiler-optimisation
+expect_exact "$optimisation/column_order" '' $'First column = 1 2\nFirst row = 1 3 5\nElement order = 1 2 3 4 5 6'
+expect_exact "$optimisation/clock_resolution" '' $'Wall clock available = T\nCPU timer available = T'
+expect_output "$optimisation/loop_benchmark" '' '^Column order checksum = 314572800$'
+expect_output "$optimisation/loop_benchmark" '' '^Row order checksum = 314572800$'
+expect_exact "$optimisation/vector_demo" '' 'Values = 2.0 3.0 4.0'
+expect_output "$optimisation/array_temporary" '' '^Section contiguous = F$'
+expect_output "$optimisation/array_temporary" '' '^Updated = 11 2 13 4 15 6$'
+optimisation_exercises=exercises/21-compiler-optimisation
+expect_exact "$optimisation_exercises/column_walk" '' 'In memory order = 11 12 21 22 31 32'
+expect_exact "$optimisation_exercises/strided_update" '' $'Dummy contiguous = F\nValues = 1 4 3 8 5 12'
+expect_exact "$optimisation_exercises/check_profiles" '' 'Checksum = 30'
 
 printf '%d lesson and exercise checks passed.\n' "$tests"

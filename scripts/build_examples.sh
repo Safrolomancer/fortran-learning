@@ -5,24 +5,21 @@ repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo_dir/scripts/fortran.sh"
 cd "$repo_dir"
 
-select_fortran_mode "${1:-}"
+if ! select_fortran_options "$@"; then
+    printf 'Usage: %s [--debug|--release] [topic-directory-name|--openmp|--coarray=single|--coarray=lib]\n' \
+        "${0##*/}" >&2
+    exit 2
+fi
 source_dirs=(lessons exercises)
 if [[ "$fortran_mode" != standard ]]; then
     source_dirs=("lessons/19-parallel-fundamentals/optional/$optional_kind"
                  "exercises/19-parallel-fundamentals/optional/$optional_kind")
-    shift
-    if (( $# != 0 )); then
-        printf 'Optional builds take only the parallel mode.\n' >&2
+elif [[ -n "$topic" ]]; then
+    if [[ "$topic" == */* || "$topic" == . || "$topic" == .. || ! -d "lessons/$topic" || ! -d "exercises/$topic" ]]; then
+        printf 'Unknown topic directory: %s\n' "$topic" >&2
         exit 2
     fi
-fi
-if (( $# > 0 )); then
-    if (( $# != 1 )) || [[ -z "$1" || "$1" == */* || "$1" == . || "$1" == .. ]] ||
-        [[ ! -d "lessons/$1" || ! -d "exercises/$1" ]]; then
-        printf 'Usage: %s [topic-directory-name]\n' "${0##*/}" >&2
-        exit 2
-    fi
-    source_dirs=("lessons/$1" "exercises/$1")
+    source_dirs=("lessons/$topic" "exercises/$topic")
 fi
 
 find "${source_dirs[@]}" -type d \( -name support -o -name optional -o -name failures \) -prune -o \
@@ -39,6 +36,12 @@ while IFS= read -r -d '' source_file; do
             ;;
         lessons/20-debugging-and-testing/*.f90)
             sources=("$repo_dir/lessons/20-debugging-and-testing/support/switch_api.f90" "${sources[@]}")
+            ;;
+        lessons/21-compiler-optimisation/loop_benchmark.f90)
+            sources=("$repo_dir/lessons/21-compiler-optimisation/support/loop_kernels.f90" "${sources[@]}")
+            ;;
+        lessons/21-compiler-optimisation/vector_demo.f90)
+            sources=("$repo_dir/lessons/21-compiler-optimisation/support/vector_kernel.f90" "${sources[@]}")
             ;;
     esac
     executable="$build_dir/${source_file%.f90}"
