@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export LC_ALL=C
+# Match program diagnostics independently of the GNU Fortran backtrace.
+export GFORTRAN_ERROR_BACKTRACE=0
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 "$repo_dir/scripts/build_examples.sh"
@@ -8,11 +10,20 @@ bin_dir="$repo_dir/build/examples"
 tests=0
 
 expect_output() {
-    local program=$1 input=$2 pattern=$3 output
+    local program=$1 input=$2 pattern=$3
+    shift 3
+    expect_pattern "$program" "$input" 0 "$pattern" "$@"
+}
 
-    if ! output=$(printf '%s' "$input" | "$bin_dir/$program" 2>&1) ||
+expect_pattern() {
+    local program=$1 input=$2 expected_status=$3 pattern=$4 output status=0
+    shift 4
+
+    output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) || status=$?
+    if [[ "$status" != "$expected_status" ]] ||
         ! grep -Eq -- "$pattern" <<< "$output"; then
-        printf 'FAIL %s (expected %s)\n%s\n' "$program" "$pattern" "$output" >&2
+        printf 'FAIL %s (expected status %s and pattern %s, got status %s)\n%s\n' \
+            "$program" "$expected_status" "$pattern" "$status" "$output" >&2
         exit 1
     fi
     ((tests += 1))
@@ -20,8 +31,9 @@ expect_output() {
 
 expect_failure() {
     local program=$1 input=$2 message=$3 output
+    shift 3
 
-    if output=$(printf '%s' "$input" | "$bin_dir/$program" 2>&1) || [[ "$output" != *"$message"* ]]; then
+    if output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) || [[ "$output" != *"$message"* ]]; then
         printf 'FAIL %s (expected failure with %s)\n%s\n' "$program" "$message" "$output" >&2
         exit 1
     fi
@@ -40,12 +52,19 @@ expect_block() {
 }
 
 expect_exact() {
-    local program=$1 input=$2 expected=$3 output
+    local program=$1 input=$2 expected=$3
     shift 3
+    expect_status "$program" "$input" 0 "$expected" "$@"
+}
 
-    if ! output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) ||
-        [[ "$output" != "$expected" ]]; then
-        printf 'FAIL %s\nExpected:\n%s\nOutput:\n%s\n' "$program" "$expected" "$output" >&2
+expect_status() {
+    local program=$1 input=$2 expected_status=$3 expected=$4 output status=0
+    shift 4
+
+    output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) || status=$?
+    if [[ "$status" != "$expected_status" || "$output" != "$expected" ]]; then
+        printf 'FAIL %s\nExpected (status %s):\n%s\nOutput (status %s):\n%s\n' \
+            "$program" "$expected_status" "$expected" "$status" "$output" >&2
         exit 1
     fi
     ((tests += 1))
@@ -141,11 +160,11 @@ expect_output "$modules/angle_report" '' '^Half-turn in deg:[[:space:]]*180\.000
 expect_output "$modules/angle_report" '' '^Negative quarter-turn in deg:[[:space:]]*-90\.000$'
 
 files=lessons/10-file-io
-csv_work=$(mktemp -d "$bin_dir/csv.XXXXXX")
-trap 'rm -rf "$csv_work"' EXIT
+test_dir=$(mktemp -d "$bin_dir/checks.XXXXXX")
+trap 'rm -rf "$test_dir"' EXIT
 csv_program="$bin_dir/$files/summarize_scores"
-fixture="$csv_work/scores.csv"
-csv="$csv_work/summary.csv"
+fixture="$test_dir/scores.csv"
+csv="$test_dir/summary.csv"
 
 printf 'id,score\n1,6\n2,7.5\n3,9\n4,7.5\n' > "$fixture"
 "$csv_program" "$fixture" "$csv"
@@ -166,12 +185,12 @@ expect_csv_failure() {
     ((tests += 1))
 }
 
-printf 'id,score\n1,6\n2,7,5\n' > "$csv_work/malformed.csv"
-expect_csv_failure "$csv_work/malformed.csv" "$csv_work/rejected.csv" 'Invalid CSV record at line 3.'
-expect_csv_failure "$csv_work/missing.csv" "$csv_work/rejected.csv" 'Could not open input CSV'
-printf 'id,value\n1,6\n' > "$csv_work/header.csv"
-expect_csv_failure "$csv_work/header.csv" "$csv_work/rejected.csv" 'Expected header'
-test ! -e "$csv_work/rejected.csv"
+printf 'id,score\n1,6\n2,7,5\n' > "$test_dir/malformed.csv"
+expect_csv_failure "$test_dir/malformed.csv" "$test_dir/rejected.csv" 'Invalid CSV record at line 3.'
+expect_csv_failure "$test_dir/missing.csv" "$test_dir/rejected.csv" 'Could not open input CSV'
+printf 'id,value\n1,6\n' > "$test_dir/header.csv"
+expect_csv_failure "$test_dir/header.csv" "$test_dir/rejected.csv" 'Expected header'
+test ! -e "$test_dir/rejected.csv"
 expect_csv_failure "$fixture" "$csv" 'Could not create output CSV'
 test "$(cat "$csv")" = "$expected"
 
@@ -239,5 +258,42 @@ expect_exact "$pointer_exercises/select_target" $'3\n' 'No target selected.'
 expect_exact "$pointer_exercises/edit_slice" '' $'Tail = 30 40\nValues = 1 2 30 40'
 expect_exact "$pointer_exercises/block_target" '' \
     $'Associated on entry = F\nValue in block = 30\nAssociated before exit = F'
+
+errors=lessons/15-error-handling
+expect_exact "$errors/read_status" $'12\n' 'Integer = 12'
+expect_exact "$errors/read_status" '' 'Reached end of input.'
+expect_pattern "$errors/read_status" $'oops\n' 1 '^Could not read integer\. .+$'
+expect_exact "$errors/validate_count" $' 12 \n' 'Accepted count = 12'
+expect_exact "$errors/validate_count" "$(printf '%64d' 1)"$'\n' 'Accepted count = 1'
+expect_status "$errors/validate_count" $'\n' 1 'Use decimal digits only.'
+expect_status "$errors/validate_count" $'2 3\n' 1 'Use decimal digits only.'
+expect_status "$errors/validate_count" $'21\n' 1 'Count must be from 1 to 20.'
+expect_status "$errors/validate_count" $'999999999999999999999999999\n' 1 'Count is too large for an integer.'
+expect_status "$errors/validate_count" "$(printf '%65d' 1)"$'\n' 1 'Use at most 64 characters.'
+expect_status "$errors/validate_count" '' 1 'Expected a line of input.'
+expect_output "$errors/allocation_errors" '' '^Allocated size = 2$'
+expect_output "$errors/allocation_errors" '' '^Repeated allocation failed\. .+$'
+expect_output "$errors/allocation_errors" '' '^Allocated after cleanup = F$'
+
+printf 'Study Fortran\n' > "$test_dir/file.txt"
+touch "$test_dir/empty.txt"
+expect_exact "$errors/file_errors" '' 'First line = Study Fortran' "$test_dir/file.txt"
+expect_exact "$errors/file_errors" '' 'Input file is empty.' "$test_dir/empty.txt"
+expect_failure "$errors/file_errors" '' 'Could not open input file.' "$test_dir/missing.txt"
+expect_exact "$errors/termination_status" '' 'Finished normally.' success
+expect_status "$errors/termination_status" '' 2 'Stopped with an error.' failure
+
+error_exercises=exercises/15-error-handling
+expect_exact "$error_exercises/read_level" $'3\n' 'Level = 3'
+expect_status "$error_exercises/read_level" '' 1 'No level was supplied.'
+expect_pattern "$error_exercises/read_level" $'bad\n' 2 '^Invalid integer\. .+$'
+expect_status "$error_exercises/read_level" $'6\n' 3 'Level must be from 1 to 5.'
+expect_status "$error_exercises/read_level" $'/\n' 3 'Level must be from 1 to 5.'
+expect_exact "$error_exercises/create_note" '' 'Note created.' "$test_dir/new note.txt"
+expect_failure "$error_exercises/create_note" '' 'Could not create note.' "$test_dir/new note.txt"
+printf 'Fortran practice\n' | cmp - "$test_dir/new note.txt"
+((tests += 1))
+expect_output "$error_exercises/release_buffer" '' '^Deallocation failed\. .+$'
+expect_output "$error_exercises/release_buffer" '' '^Buffer allocated = F$'
 
 printf '%d lesson and exercise checks passed.\n' "$tests"
