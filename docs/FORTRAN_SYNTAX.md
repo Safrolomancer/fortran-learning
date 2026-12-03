@@ -82,3 +82,7 @@ See the worked examples for fixed and deferred lengths, concatenation, substring
 ## Dynamic memory allocation
 
 See how to allocate storage at run time, query allocation status, resize arrays through assignment, and transfer storage with `MOVE_ALLOC`. [Dynamic memory allocation](../lessons/13-dynamic-memory/)
+
+## Pointers
+
+See how to associate pointers with scalars and array sections and how to manage the lifetime of those associations. [Pointers](../lessons/14-pointers/)

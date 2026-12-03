@@ -223,4 +223,21 @@ expect_exact "$memory_exercises/runtime_table" $'0 3\n' $'Shape = 0 x 3\nElement
 expect_exact "$memory_exercises/resize_list" '' $'Values = 4 7 9\nExpanded allocated = F'
 expect_exact "$memory_exercises/replace_values" '' $'Allocated before call = T\nAllocated on entry = F\nNew values = 0 0 0'
 
+pointers=lessons/14-pointers
+expect_exact "$pointers/association" '' \
+    $'Initially associated = F\nAssociated with value = T\nValue through pointer = 12\nAfter NULLIFY = F\nTarget still holds = 12'
+expect_exact "$pointers/reassignment" '' \
+    $'First after assignment = 6\nFirst after reassociation = 6\nSecond after assignment = 9'
+expect_exact "$pointers/array_view" '' $'View = 20 40\nTarget = 10 21 30 41 50'
+expect_exact "$pointers/shared_target" '' $'Same target = T\nFirst associated = F\nTarget after second writes = 4'
+expect_exact "$pointers/target_lifetime" '' $'Sum through view = 10\nView associated = F\nTarget allocated = F'
+
+pointer_exercises=exercises/14-pointers
+expect_exact "$pointer_exercises/select_target" $'1\n' 'Selected = 11'
+expect_exact "$pointer_exercises/select_target" $'2\n' 'Selected = 22'
+expect_exact "$pointer_exercises/select_target" $'3\n' 'No target selected.'
+expect_exact "$pointer_exercises/edit_slice" '' $'Tail = 30 40\nValues = 1 2 30 40'
+expect_exact "$pointer_exercises/block_target" '' \
+    $'Associated on entry = F\nValue in block = 30\nAssociated before exit = F'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"
