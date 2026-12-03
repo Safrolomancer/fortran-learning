@@ -86,3 +86,7 @@ See how to allocate storage at run time, query allocation status, resize arrays 
 ## Pointers
 
 See how to associate pointers with scalars and array sections and how to manage the lifetime of those associations. [Pointers](../lessons/14-pointers/)
+
+## Error handling
+
+See how to check I/O and allocation status, validate input, and terminate with a chosen exit status. [Error handling](../lessons/15-error-handling/)
