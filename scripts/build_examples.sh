@@ -5,7 +5,6 @@ repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo_dir/scripts/fortran.sh"
 cd "$repo_dir"
 
-module_dir=lessons/09-modules
 source_dirs=(lessons exercises)
 if (( $# > 0 )); then
     if (( $# != 1 )) || [[ -z "$1" || "$1" == */* || "$1" == . || "$1" == .. ]] ||
@@ -16,17 +15,22 @@ if (( $# > 0 )); then
     source_dirs=("lessons/$1" "exercises/$1")
 fi
 
-if (( $# == 0 )) || [[ "lessons/$1" == "$module_dir" ]]; then
-    module_build="$repo_dir/build/examples/$module_dir"
-    printf 'Compiling %s\n' "$module_dir/angle_math.f90" "$module_dir/angle_report.f90"
-    run_fortran "$module_build" -c "$repo_dir/$module_dir/angle_math.f90" -o angle_math.o
-    compile_fortran "$module_build" "$module_build/angle_report" \
-        "$repo_dir/$module_dir/angle_report.f90" "$module_build/angle_math.o"
-fi
-
-find "${source_dirs[@]}" -type f -name '*.f90' \
-    ! -path "$module_dir/angle_math.f90" ! -path "$module_dir/angle_report.f90" -print0 | while IFS= read -r -d '' source_file; do
-    executable="$repo_dir/build/examples/${source_file%.f90}"
-    printf 'Compiling %s\n' "$source_file"
-    compile_fortran "$(dirname "$executable")" "$executable" "$repo_dir/$source_file"
+build_dir="$repo_dir/build/examples"
+find "${source_dirs[@]}" -type d -name support -prune -o \
+    -type f -name '*.f90' ! -path 'lessons/09-modules/angle_math.f90' -print0 |
+while IFS= read -r -d '' source_file; do
+    sources=("$repo_dir/$source_file")
+    case "$source_file" in
+        lessons/09-modules/angle_report.f90)
+            sources=("$repo_dir/lessons/09-modules/angle_math.f90" "${sources[@]}")
+            ;;
+        lessons/18-advanced-modern-fortran/submodule_report.f90)
+            support="$repo_dir/lessons/18-advanced-modern-fortran/support"
+            sources=("$support/doubling_api.f90" "$support/doubling_impl.f90" "${sources[@]}")
+            ;;
+    esac
+    executable="$build_dir/${source_file%.f90}"
+    mkdir -p "$(dirname "$executable")"
+    printf 'Compiling %s\n' "${sources[@]#"$repo_dir/"}"
+    compile_fortran "$build_dir/.modules/${source_file%.f90}" "$executable" "${sources[@]}"
 done
