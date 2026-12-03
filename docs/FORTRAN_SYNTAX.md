@@ -67,7 +67,7 @@ The energy example uses a pure function to compute a value and a subroutine to r
 
 Put related declarations and procedures in a `module`. A standalone `private` statement makes module names private by default. A `public ::` list defines the interface that callers can import, and `use angle_math, only: ...` selects individual names from it.
 
-A derived type groups related fields. The constructor `angle_reading(7, 90.0_real64)` creates a reading with a sample ID and an angle. Use `reading%angle_deg` to access the angle field. [Angle module](../lessons/09-modules/angle_math.f90)
+A derived type groups related fields. The constructor `angle_reading(7, 90.0_real64)` creates a reading with a sample ID and an angle. Use `reading%angle_deg` to access the angle field. [Angle module](../lessons/09-modules/angle_math.f90), [derived type examples](../lessons/12-derived-types/)
 
 ## Formatted file I/O
 

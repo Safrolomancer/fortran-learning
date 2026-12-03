@@ -193,4 +193,16 @@ expect_exact "$string_exercises/split_label" $'mode:\n' 'Expected key:value.'
 expect_exact "$string_exercises/split_label" $'mode\n' 'Expected key:value.'
 expect_exact "$string_exercises/align_word" $'  draft\n' $'Left = [draft   ]\nRight = [   draft]\nWord length = 5'
 
+types=lessons/12-derived-types
+expect_exact "$types/components" '' $'Title = Read chapter\nPinned before update = F\nPinned after update = T'
+expect_exact "$types/constructors" '' $'1 draft visible = F\n2 review visible = T'
+expect_exact "$types/nested_types" '' $'Ada in Dublin\nPostcode = D02'
+expect_exact "$types/type_arrays" '' $'Done before review = 1\nUpdated = Review\nDone after review = 2'
+expect_exact "$types/type_bound" '' $'Finished with two sections = F\nFinished with three sections = T'
+
+type_exercises=exercises/12-derived-types
+expect_exact "$type_exercises/independent_copy" '' $'Chapter 1 original archived = F\nChapter 1 backup archived = T'
+expect_exact "$type_exercises/first_unread" '' $'First unread = Types\nAll articles read.'
+expect_exact "$type_exercises/counter_api" '' $'Initial = 0\nAfter two increments = 2'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"

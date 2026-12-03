@@ -12,7 +12,7 @@ I am a Software Systems Development student learning modern Fortran. My interest
 
 ## Learning roadmap
 
-Materials are available for topics 00–09. Topics 10–20 are planned. The numeric lesson directories continue in file order because some roadmap topics use more than one directory. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
+Materials are available for topics 00–10. Topics 11–20 are planned. The numeric lesson directories continue in file order because some roadmap topics use more than one directory. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
 
 | Topic | Materials |
 | --- | --- |
@@ -26,7 +26,7 @@ Materials are available for topics 00–09. Topics 10–20 are planned. The nume
 | 07. Modules | [Lesson](lessons/09-modules/), [exercises](exercises/09-modules/) |
 | 08. File Input and Output | [Lesson](lessons/10-file-io/), [exercises](exercises/10-file-io/) |
 | 09. Strings and Characters | [Lessons](lessons/11-strings/), [exercises](exercises/11-strings/) |
-| 10. Derived Types | Planned |
+| 10. Derived Types | [Lessons](lessons/12-derived-types/), [exercises](exercises/12-derived-types/) |
 | 11. Dynamic Memory Allocation | Planned |
 | 12. Pointers | Planned |
 | 13. Error Handling | Planned |
