@@ -5,7 +5,17 @@ repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo_dir/scripts/fortran.sh"
 cd "$repo_dir"
 
+select_fortran_mode "${1:-}"
 source_dirs=(lessons exercises)
+if [[ "$fortran_mode" != standard ]]; then
+    source_dirs=("lessons/19-parallel-fundamentals/optional/$optional_kind"
+                 "exercises/19-parallel-fundamentals/optional/$optional_kind")
+    shift
+    if (( $# != 0 )); then
+        printf 'Optional builds take only the parallel mode.\n' >&2
+        exit 2
+    fi
+fi
 if (( $# > 0 )); then
     if (( $# != 1 )) || [[ -z "$1" || "$1" == */* || "$1" == . || "$1" == .. ]] ||
         [[ ! -d "lessons/$1" || ! -d "exercises/$1" ]]; then
@@ -15,8 +25,7 @@ if (( $# > 0 )); then
     source_dirs=("lessons/$1" "exercises/$1")
 fi
 
-build_dir="$repo_dir/build/examples"
-find "${source_dirs[@]}" -type d -name support -prune -o \
+find "${source_dirs[@]}" -type d \( -name support -o -name optional \) -prune -o \
     -type f -name '*.f90' ! -path 'lessons/09-modules/angle_math.f90' -print0 |
 while IFS= read -r -d '' source_file; do
     sources=("$repo_dir/$source_file")
