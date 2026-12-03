@@ -309,4 +309,16 @@ expect_exact "$oop_exercises/bounded_counter" '' 'Count = 2'
 expect_exact "$oop_exercises/scoring_rules" '' $'Score = 3\nScore = 6'
 expect_exact "$oop_exercises/buffer_lifetime" '' $'Releasing elements = 3\nAllocated = F'
 
+generics=lessons/17-generic-interfaces
+expect_exact "$generics/overloaded_name" '' $'Integer = 5\nReal = 4.5'
+expect_exact "$generics/defined_operator" '' 'Pair = 4 7'
+expect_exact "$generics/defined_assignment" '' $'One = T\nZero = F'
+expect_exact "$generics/callback" '' 'Transformed twice = 5'
+expect_exact "$generics/procedure_selection" '' $'Initially associated = F\nIncrement = 5\nDouble = 8'
+expect_exact "$generics/external_interfaces" '' $'Explicit = 10\nImplicit = 10'
+generic_exercises=exercises/17-generic-interfaces
+expect_exact "$generic_exercises/first_value" '' $'First integer = 4\nFirst character = F'
+expect_exact "$generic_exercises/elemental_offset" '' $'Integers = 3 4 5\nReals = 1.5 2.5'
+expect_exact "$generic_exercises/combine_tags" '' 'Tag = unit-1'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"
