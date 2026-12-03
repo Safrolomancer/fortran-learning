@@ -12,7 +12,7 @@ I am a Software Systems Development student learning modern Fortran. My interest
 
 ## Learning roadmap
 
-Materials are available for topics 00–18. Topics 19–20 are planned. The numeric lesson directories continue in file order because some roadmap topics use more than one directory. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
+Materials are available for topics 00–19. Topics 20–20 are planned. The numeric lesson directories continue in file order because some roadmap topics use more than one directory. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
 
 | Topic | Materials |
 | --- | --- |
@@ -35,7 +35,7 @@ Materials are available for topics 00–18. Topics 19–20 are planned. The nume
 | 16. Advanced Modern Fortran | [Lessons](lessons/18-advanced-modern-fortran/), [exercises](exercises/18-advanced-modern-fortran/) |
 | 17. Parallel Programming Fundamentals | [Lessons](lessons/19-parallel-fundamentals/), [exercises](exercises/19-parallel-fundamentals/) |
 | 18. Debugging and Testing | [Lessons](lessons/20-debugging-and-testing/), [exercises](exercises/20-debugging-and-testing/) |
-| 19. Compiler Optimisation | Planned |
+| 19. Compiler Optimisation | [Lessons](lessons/21-compiler-optimisation/), [exercises](exercises/21-compiler-optimisation/) |
 | 20. Fortran Best Practices | Planned |
 
 ## Development environment
