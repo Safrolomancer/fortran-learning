@@ -45,12 +45,26 @@ Compile the module and driver with the same compiler version. If the driver cann
 ```sh
 ./scripts/build_examples.sh
 ./scripts/build_examples.sh 11-strings
+./scripts/build_examples.sh --release 21-compiler-optimisation
 ./scripts/test_examples.sh
+./scripts/test_examples.sh --release
+./scripts/test_diagnostics.sh
 ```
 
-`build_examples.sh` compiles the examples under `build/examples/` using the same directory layout as `lessons/` and `exercises/`. Pass a topic directory name to compile only that topic's lessons and exercises. The test script rebuilds the full suite and checks its output and error handling.
+The default debug build uses `-g -O0 -fcheck=all -fbacktrace`. The release build uses `-O2`. Both use `-std=f2018 -Wall -Wextra`. Artifacts go to `build/examples/` and `build/release/` respectively, preserving the lesson and exercise directory layout. Compiled module interfaces are isolated by executable under each build's `.modules/` directory. Programs that use multiple sources list the defining modules first, followed by submodule implementations and the driver.
 
-Set `FC` if the GNU Fortran executable has a different name. For example, run `FC=gfortran-15 ./scripts/test_examples.sh`. GitHub Actions runs the lesson and exercise suite on Ubuntu. [Build workflow](../.github/workflows/fortran.yml)
+The main test script compiles its selected build and checks expected program output and errors. The independent diagnostics script checks purposeful compiler and runtime failures. Set `FC` if the GNU Fortran executable has a different name, for example `FC=gfortran-15 ./scripts/test_examples.sh`. The examples are verified with GNU Fortran 15.2.0 on macOS and via GitHub Actions on Ubuntu 24.04. Compiler support for Fortran 2018, parameterized derived types, and IEEE features can vary. [Advanced feature notes](../lessons/18-advanced-modern-fortran/) · [Build workflow](../.github/workflows/fortran.yml)
+
+## Build optional parallel examples
+
+```sh
+./scripts/build_examples.sh --openmp
+./scripts/test_examples.sh --openmp
+./scripts/test_examples.sh --coarray=single
+./scripts/test_examples.sh --coarray=lib
+```
+
+The optional switches select a separate suite and a corresponding build directory under `build/`. You can put `--release` before an optional switch for an optimised parallel build in a separate directory. GNU Fortran links its OpenMP runtime with `-fopenmp`. The coarray switches select single-image execution via `-fcoarray=single`, or library-backed execution via `-fcoarray=lib`. For library mode, install OpenCoarrays and MPI and use their compatible GNU Fortran wrapper and launcher. On Ubuntu 24.04, the CI workflow installs `libopenmpi-dev` and `libcoarrays-openmpi-dev` and runs `FC=caf.openmpi CAFRUN=cafrun.openmpi ./scripts/test_examples.sh --coarray=lib`. It launches two images. [Parallel examples](../lessons/19-parallel-fundamentals/)
 
 ## Run the formatted file I/O example
 
