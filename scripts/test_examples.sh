@@ -411,4 +411,16 @@ expect_exact "$optimisation_exercises/column_walk" '' 'In memory order = 11 12 2
 expect_exact "$optimisation_exercises/strided_update" '' $'Dummy contiguous = F\nValues = 1 4 3 8 5 12'
 expect_exact "$optimisation_exercises/check_profiles" '' 'Checksum = 30'
 
+practices=lessons/22-best-practices
+expect_exact "$practices/module_api" '' 'Item 12'
+expect_exact "$practices/procedure_contract" '' 'Positive count = 2'
+expect_exact "$practices/owned_buffer" '' $'Selected = 2 4\nEmpty result size = 0'
+expect_exact "$practices/precision_contract" '' 'Within tolerance = T'
+expect_exact "$practices/checked_lookup" '' $'Last value = 7\nNo value available.'
+expect_exact "$practices/portable_output" '' 'Message written to standard output.'
+practices_exercises=exercises/22-best-practices
+expect_exact "$practices_exercises/normalize_name" '' 'Name checks passed.'
+expect_exact "$practices_exercises/validate_tag" '' 'Tag checks passed.'
+expect_exact "$practices_exercises/mean_as_real" '' 'Mean checks passed.'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"

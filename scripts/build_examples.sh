@@ -43,6 +43,9 @@ while IFS= read -r -d '' source_file; do
         lessons/21-compiler-optimisation/vector_demo.f90)
             sources=("$repo_dir/lessons/21-compiler-optimisation/support/vector_kernel.f90" "${sources[@]}")
             ;;
+        lessons/22-best-practices/module_api.f90)
+            sources=("$repo_dir/lessons/22-best-practices/support/label_api.f90" "${sources[@]}")
+            ;;
     esac
     executable="$build_dir/${source_file%.f90}"
     mkdir -p "$(dirname "$executable")"
