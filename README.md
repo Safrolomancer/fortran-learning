@@ -12,7 +12,7 @@ I am a Software Systems Development student learning modern Fortran. My interest
 
 ## Learning roadmap
 
-Materials are available for topics 00–13. Topics 14–20 are planned. The numeric lesson directories continue in file order because some roadmap topics use more than one directory. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
+Materials are available for topics 00–14. Topics 15–20 are planned. The numeric lesson directories continue in file order because some roadmap topics use more than one directory. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
 
 | Topic | Materials |
 | --- | --- |
@@ -30,7 +30,7 @@ Materials are available for topics 00–13. Topics 14–20 are planned. The nume
 | 11. Dynamic Memory Allocation | [Lessons](lessons/13-dynamic-memory/), [exercises](exercises/13-dynamic-memory/) |
 | 12. Pointers | [Lessons](lessons/14-pointers/), [exercises](exercises/14-pointers/) |
 | 13. Error Handling | [Lessons](lessons/15-error-handling/), [exercises](exercises/15-error-handling/) |
-| 14. Object-Oriented Programming | Planned |
+| 14. Object-Oriented Programming | [Lessons](lessons/16-object-oriented-programming/), [exercises](exercises/16-object-oriented-programming/) |
 | 15. Generic Interfaces | Planned |
 | 16. Advanced Modern Fortran | Planned |
 | 17. Parallel Programming Fundamentals | Planned |
