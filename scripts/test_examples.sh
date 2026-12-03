@@ -39,6 +39,18 @@ expect_block() {
     ((tests += 1))
 }
 
+expect_exact() {
+    local program=$1 input=$2 expected=$3 output
+    shift 3
+
+    if ! output=$(printf '%s' "$input" | "$bin_dir/$program" "$@" 2>&1) ||
+        [[ "$output" != "$expected" ]]; then
+        printf 'FAIL %s\nExpected:\n%s\nOutput:\n%s\n' "$program" "$expected" "$output" >&2
+        exit 1
+    fi
+    ((tests += 1))
+}
+
 fundamentals=lessons/01-fundamentals
 expect_output "$fundamentals/hello_world" '' 'Hello, World!'
 expect_output "$fundamentals/variables" '' 'Topic:[[:space:]]*Fortran fundamentals'
@@ -162,5 +174,23 @@ expect_csv_failure "$csv_work/header.csv" "$csv_work/rejected.csv" 'Expected hea
 test ! -e "$csv_work/rejected.csv"
 expect_csv_failure "$fixture" "$csv" 'Could not create output CSV'
 test "$(cat "$csv")" = "$expected"
+
+strings=lessons/11-strings
+expect_exact "$strings/fixed_length" '' $'Initial = A\nPadded = [Ada   ]\nLEN = 6\nLEN_TRIM = 3\nPrefix = [Fortra]'
+expect_exact "$strings/deferred_length" '' $'Draft length = 5\nFinal draft length = 11'
+expect_exact "$strings/concatenation" '' $'Raw = [Ada   Byron ]\nJoined = [Ada Byron]'
+expect_exact "$strings/substrings" '' $'First slash = 6\nFolder = notes/drafts\nName = intro\nMissing dot = 0'
+expect_exact "$strings/comparison" '' \
+    $'Left = [Ada   ]\nRight = [   Ada]\nEqual after shifting = T\nSame case = F\nAda precedes Bea in ASCII = T'
+
+string_exercises=exercises/11-strings
+expect_exact "$string_exercises/name_label" $'  Ada Byron   \n' 'Name: Ada Byron'
+expect_exact "$string_exercises/name_label" $'\n' 'Name is required.'
+expect_exact "$string_exercises/name_label" $'   \n' 'Name is required.'
+expect_exact "$string_exercises/name_label" '' 'Name is required.'
+expect_exact "$string_exercises/split_label" $'mode:edit\n' $'Key = mode\nValue = edit'
+expect_exact "$string_exercises/split_label" $'mode:\n' 'Expected key:value.'
+expect_exact "$string_exercises/split_label" $'mode\n' 'Expected key:value.'
+expect_exact "$string_exercises/align_word" $'  draft\n' $'Left = [draft   ]\nRight = [   draft]\nWord length = 5'
 
 printf '%d lesson and exercise checks passed.\n' "$tests"

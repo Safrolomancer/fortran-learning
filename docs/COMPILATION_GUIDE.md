@@ -44,10 +44,11 @@ Compile the module and driver with the same compiler version. If the driver cann
 
 ```sh
 ./scripts/build_examples.sh
+./scripts/build_examples.sh 11-strings
 ./scripts/test_examples.sh
 ```
 
-`build_examples.sh` compiles the examples under `build/examples/` using the same directory layout as `lessons/` and `exercises/`. The test script rebuilds the examples and checks their output and error handling.
+`build_examples.sh` compiles the examples under `build/examples/` using the same directory layout as `lessons/` and `exercises/`. Pass a topic directory name to compile only that topic's lessons and exercises. The test script rebuilds the full suite and checks its output and error handling.
 
 Set `FC` if the GNU Fortran executable has a different name. For example, run `FC=gfortran-15 ./scripts/test_examples.sh`. GitHub Actions runs the lesson and exercise suite on Ubuntu. [Build workflow](../.github/workflows/fortran.yml)
 

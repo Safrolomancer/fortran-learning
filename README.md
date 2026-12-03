@@ -5,14 +5,14 @@ I am a Software Systems Development student learning modern Fortran. My interest
 ## Repository structure
 
 - [`lessons/`](lessons/) contains runnable Fortran examples.
-- [`exercises/`](exercises/) contains practice prompts and my original introduction program.
+- [`exercises/`](exercises/) contains practice prompts, worked solutions, and my original introduction program.
 - [`docs/`](docs/) contains language notes and references.
 - [`scripts/`](scripts/) contains the build and test commands.
 - [`LEARNING_LOG.md`](LEARNING_LOG.md) records the first steps in this learning journey.
 
 ## Learning roadmap
 
-Materials are available for topics 00–08. Topics 09–20 are planned. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
+Materials are available for topics 00–09. Topics 10–20 are planned. The numeric lesson directories continue in file order because some roadmap topics use more than one directory. [GitHub milestones](https://github.com/Safrolomancer/fortran-learning/milestones)
 
 | Topic | Materials |
 | --- | --- |
@@ -25,7 +25,7 @@ Materials are available for topics 00–08. Topics 09–20 are planned. [GitHub 
 | 06. Functions and Subroutines | [Lesson](lessons/08-procedures/), [exercises](exercises/08-procedures/) |
 | 07. Modules | [Lesson](lessons/09-modules/), [exercises](exercises/09-modules/) |
 | 08. File Input and Output | [Lesson](lessons/10-file-io/), [exercises](exercises/10-file-io/) |
-| 09. Strings and Characters | Planned |
+| 09. Strings and Characters | [Lessons](lessons/11-strings/), [exercises](exercises/11-strings/) |
 | 10. Derived Types | Planned |
 | 11. Dynamic Memory Allocation | Planned |
 | 12. Pointers | Planned |
@@ -53,7 +53,7 @@ gfortran --version
 ./scripts/test_examples.sh
 ```
 
-The build script writes executables to `build/examples/`. The test script rebuilds the examples and checks their output and error handling. See the [compilation guide](docs/COMPILATION_GUIDE.md) for individual files and modules.
+The build script writes executables to `build/examples/`. To build one topic, pass its directory name, such as `./scripts/build_examples.sh 11-strings`. The test script rebuilds the examples and checks their output and error handling. See the [compilation guide](docs/COMPILATION_GUIDE.md) for individual files and modules.
 
 ## Language notes
 
