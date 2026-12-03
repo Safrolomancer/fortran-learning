@@ -321,4 +321,18 @@ expect_exact "$generic_exercises/first_value" '' $'First integer = 4\nFirst char
 expect_exact "$generic_exercises/elemental_offset" '' $'Integers = 3 4 5\nReals = 1.5 2.5'
 expect_exact "$generic_exercises/combine_tags" '' 'Tag = unit-1'
 
+modern=lessons/18-advanced-modern-fortran
+expect_exact "$modern/elemental_transform" '' $'Scalar = 9\nArray = 1 4 9\nRecursive sum = 15'
+expect_exact "$modern/local_names" '' 'Values = 2 7 9'
+expect_exact "$modern/optional_offset" '' $'Default total = 4\nAdjusted total = 9'
+expect_exact "$modern/rank_selection" '' $'Scalar = 4\nVector total = 15\nOther rank = 2'
+expect_exact "$modern/c_interop" '' 'C abs = 7'
+expect_exact "$modern/ieee_values" '' $'Ordinary value finite = T\nMissing value is NaN = T'
+expect_exact "$modern/parameterized_type" '' 'Higher decimal precision = T'
+expect_exact "$modern/submodule_report" '' 'Doubled = 12'
+modern_exercises=exercises/18-advanced-modern-fortran
+expect_exact "$modern_exercises/report_value" '' $'Integer = 5\nText = draft\nUnsupported type'
+expect_exact "$modern_exercises/transfer_buffer" '' $'Pending allocated = F\nCurrent sum = 300'
+expect_exact "$modern_exercises/offset_section" '' 'Updated = 4 3 3 5 5'
+
 printf '%d lesson and exercise checks passed.\n' "$tests"
