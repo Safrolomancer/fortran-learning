@@ -27,7 +27,9 @@ jobs:
       - name: Test optional OpenMP and single-image coarrays
         run: |
           ./scripts/test_examples.sh --openmp
+          ./scripts/test_examples.sh --release --openmp
           ./scripts/test_examples.sh --coarray=single
+          ./scripts/test_examples.sh --release --coarray=single
   coarrays:
     runs-on: ubuntu-24.04
     steps:
@@ -39,4 +41,8 @@ jobs:
       - name: Test with two coarray images
         env:
           OMPI_MCA_rmaps_base_oversubscribe: "1"
-        run: FC=caf.openmpi CAFRUN=cafrun.openmpi ./scripts/test_examples.sh --coarray=lib
+          FC: caf.openmpi
+          CAFRUN: cafrun.openmpi
+        run: |
+          ./scripts/test_examples.sh --coarray=lib
+          ./scripts/test_examples.sh --release --coarray=lib
