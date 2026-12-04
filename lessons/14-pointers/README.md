@@ -4,7 +4,7 @@ Declare a pointer with `POINTER` and an eligible variable with `TARGET`. The poi
 
 Give a pointer a defined association status with `=> null()`, `NULLIFY`, or association with a valid target. `ASSOCIATED(view)` tests whether a pointer with defined status is associated. `ASSOCIATED(view, value)` can check whether it refers to a particular target. `NULLIFY(view)` disassociates that pointer while leaving the target and any other aliases in place.
 
-Keep the target alive while aliases are in use. Disassociate all aliases before deallocating the target, reallocation that discards its storage, or departure from its scope. Once the target disappears, any remaining alias can have undefined association status. Calling `ASSOCIATED` on such a pointer is invalid. With an allocatable target, release storage through the allocatable variable.
+Keep the target alive while aliases are in use. If a pointer can outlive its target, disassociate or reassign it before the target goes out of scope or loses its storage through deallocation or reallocation. An alias left behind can have undefined association status. Calling `ASSOCIATED` on such a pointer is invalid. With an allocatable target, release storage through the allocatable variable.
 
 Run `./scripts/build_examples.sh 14-pointers` from the repository root. Executables are in `build/examples/lessons/14-pointers/`.
 

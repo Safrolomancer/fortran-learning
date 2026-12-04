@@ -1,8 +1,10 @@
 # Conditions exercises
 
+**Objectives** Write logical expressions, choose among branches, and check boundaries and input errors.
+
 ## Measurement validation
 
-Read a pressure in kPa. Print a separate message for invalid numeric input, input outside the example interval `[80, 120]`, and input within it. Use `iostat` and `ieee_is_finite`. Check `oops`, `NaN`, `79.9`, `80`, `120`, and `120.1`. [Measurement validation example](../../lessons/03-conditions/measurement_validation.f90)
+Read a pressure in kPa. Use `iostat` and `ieee_is_finite`. For `oops` and `NaN`, print `Invalid reading`. For `79.9` and `120.1`, print `Outside the example range`. Both `80` and `120` should print `Within the example range`. [Measurement validation example](../../lessons/03-conditions/measurement_validation.f90)
 
 ## Temperature classification
 
@@ -15,3 +17,19 @@ Record a reading if at least one of two sensors is ready and maintenance mode is
 ## Scientific calculator
 
 Use `select case` to implement addition, subtraction, multiplication, division, square root, and natural logarithm. Check `9 / 4 = 2.25`, `sqrt(25) = 5`, and `log(1) = 0`. Handle a zero divisor, negative square root, nonpositive logarithm argument, and unknown operation with specific messages. [Calculator example](../../lessons/03-conditions/scientific_calculator.f90)
+
+## Reference solution
+
+Build from the repository root with `./scripts/build_examples.sh 03-conditions`. Run `./build/examples/exercises/03-conditions/recording_rule`. The [logical expression solution](recording_rule.f90) uses counted loops, covered in topic 04, to print all truth table rows.
+
+```text
+Primary Backup Maintenance Allowed
+F F F F
+F T F T
+T F F T
+T T F T
+F F T F
+F T T F
+T F T F
+T T T F
+```

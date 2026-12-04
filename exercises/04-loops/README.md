@@ -1,6 +1,6 @@
 # Loops exercises
 
-Use a loop to compute each result, then compare it with the reference value or formula.
+**Objectives** Practise initialization, counted loops with a step, nested loops, and convergence with an iteration limit.
 
 ## Arithmetic mean
 
@@ -21,3 +21,13 @@ Sum the first ten terms of `1 + r + r**2 + ...` with `r = 0.5`, updating each te
 ## Iterative calculations
 
 Apply Newton's update `x_next = (x + a/x)/2` to `a = 10`, starting from `x = 1`. Stop when successive estimates differ by at most `1e-12` or after 30 iterations. Compare with `sqrt(10.0_real64)` and check that `abs(x_next**2 - a)` is below `1e-11`. [Iteration example](../../lessons/04-loops/iterative_square_root.f90)
+
+## Reference solution
+
+Build from the repository root with `./scripts/build_examples.sh 04-loops`. Run `./build/examples/exercises/04-loops/sum_range` to check the [summation solution](sum_range.f90).
+
+```text
+Loop sum: 325
+Formula sum: 325
+Odd sum: 169
+```

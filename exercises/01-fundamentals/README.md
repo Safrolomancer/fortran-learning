@@ -1,6 +1,6 @@
 # Fundamentals exercises
 
-Use the linked lessons and the [introduction program](introduction.f90) as examples.
+**Objectives** Practise declarations, named constants, intrinsic types, and formatted input and output.
 
 ## Formatted output
 
@@ -16,4 +16,15 @@ Represent a station name, an integer sample count, a temperature with a fraction
 
 ## User input and output
 
-Read a full station name on one line and a pressure in kPa on the next. Use `(A)` to read the name and `trim` when you print it. Enter `North Lab` and `101.25`, then check that the full name and numeric value appear. Add `iostat` and try entering `unknown` for the pressure. [Input example](../../lessons/01-fundamentals/input_output.f90)
+Read a full station name of up to 50 characters on one line and a pressure in kPa on the next. Use `(A)` to read the name and `trim` when you print it. Enter `North Lab` and `101.25`, then check that the full name and numeric value appear. Add `iostat` and try entering `unknown` for the pressure. [Input example](../../lessons/01-fundamentals/input_output.f90)
+
+## Reference solution
+
+Build from the repository root with `./scripts/build_examples.sh 01-fundamentals`. Run `./build/examples/exercises/01-fundamentals/format_sample` to check the [formatted output solution](format_sample.f90).
+
+```text
+Sample: 12
+Temperature: 21.38 deg C
+```
+
+The [original introduction program](introduction.f90) is recorded in the [learning log](../../LEARNING_LOG.md).

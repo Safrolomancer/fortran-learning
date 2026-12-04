@@ -1,6 +1,6 @@
 # 17. Parallel Programming Fundamentals
 
-A sequential loop executes iterations in order. `do concurrent` specifies that iterations may execute in any order. Keep iterations independent and avoid reading values written by another iteration. The compiler can execute the loop serially, vectorize it, or parallelize it. `do concurrent` gives no guarantee of parallel execution. Build [independent loops](independent_loops.f90) with `gfortran -std=f2018 -O0` and with `-O2`, writing each with a separate `-o` path. Both should print the same results. [Module 19](../21-compiler-optimisation/) covers inspecting optimisation reports.
+A sequential loop executes iterations in order. The standard Fortran 2008 construct `do concurrent` specifies that iterations may execute in any order. Keep iterations independent and avoid reading values written by another iteration. The compiler can execute the loop serially, vectorize it, or parallelize it. `do concurrent` gives no guarantee of parallel execution. Build [independent loops](independent_loops.f90) with `gfortran -std=f2018 -O0` and with `-O2`, writing each with a separate `-o` path. Both should print the same results. [Module 19](../21-compiler-optimisation/) covers inspecting optimisation reports.
 
 OpenMP uses directives beginning with `!$omp`. A `parallel` region runs on a team of threads. `parallel do` distributes loop iterations. Shared variables refer to the same storage. A private variable has a separate instance per thread, and the worksharing loop index is private. `default(none)` makes data-sharing decisions explicit for variables that require it. A `reduction(+:total)` starts with private additive accumulators and combines them with the original value.
 
@@ -17,7 +17,7 @@ Coarrays use images, each with its own local variables. Declare a scalar coarray
 ./scripts/test_examples.sh --coarray=lib
 ```
 
-The optional switches build and test only the selected parallel examples. The default suite also covers the independent loops and mask examples. OpenMP needs GNU Fortran with `-fopenmp` and its runtime. Single-image coarrays need only `-fcoarray=single`. Multi-image coarrays need OpenCoarrays with an MPI runtime and compiler/launcher wrappers. The scripts use `caf` and `cafrun` by default in library mode. Set `FC` and `CAFRUN` to the wrapper paths if needed. The test launches two images. [OpenMP specifications](https://www.openmp.org/specifications/) · [OpenCoarrays](https://github.com/sourceryinstitute/OpenCoarrays)
+The optional switches build and test only the selected parallel examples. The default suite also covers the independent loops and mask examples. OpenMP is a separate API, enabled in GNU Fortran with `-fopenmp` and its runtime. Coarrays and basic image synchronization are part of Fortran 2008. Single-image coarrays need only `-fcoarray=single` with GNU Fortran. The multi-image GNU Fortran build in this repository uses OpenCoarrays with an MPI runtime and compiler and launcher wrappers. The scripts use `caf` and `cafrun` by default in library mode. Set `FC` and `CAFRUN` to the wrapper paths if needed. The test launches two images. [OpenMP specifications](https://www.openmp.org/specifications/) · [OpenCoarrays](https://github.com/sourceryinstitute/OpenCoarrays)
 
 ## Expected output
 
