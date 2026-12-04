@@ -117,20 +117,32 @@ fundamentals=lessons/01-fundamentals
 expect_output "$fundamentals/hello_world" '' 'Hello, World!'
 expect_output "$fundamentals/variables" '' 'Topic:[[:space:]]*Fortran fundamentals'
 expect_output "$fundamentals/data_types" '' 'Logical:[[:space:]]*T'
+expect_output "$fundamentals/data_types" '' 'Magnitude:[[:space:]]*5\.0'
 expect_output "$fundamentals/input_output" $'Sample Student\n23.5\n' 'Temperature:[[:space:]]*23\.5'
+expect_failure "$fundamentals/input_output" $'\n' 'Expected a name.'
+expect_failure "$fundamentals/input_output" "$(printf '%51s' Ada)"$'\n23.5\n' 'Use at most 50 characters for the name.'
+expect_failure "$fundamentals/input_output" $'Sample Student\n/\n' 'Expected a finite temperature.'
 expect_output "$fundamentals/formatted_output" '' 'Temperature: +21\.38 deg C'
 expect_output exercises/01-fundamentals/introduction '' 'Above us, only stars'
+expect_exact exercises/01-fundamentals/format_sample '' $'Sample: 12\nTemperature: 21.38 deg C'
 
 mathematics=lessons/02-mathematics
 expect_output "$mathematics/arithmetic" '' 'Division:[[:space:]]*5\.0'
 expect_output "$mathematics/math_functions" '' 'Base-10 logarithm:[[:space:]]*2\.0'
 expect_output "$mathematics/precision" '' 'Double precision epsilon:[[:space:]]*2\.220446[0-9]+E-016'
+expect_exact "$mathematics/kind_selection" '' \
+    $'Count = 123456789012\nInteger range at least 12 = T\nReal precision at least 12 = T\nReal range at least 100 = T\nINT32 storage bits = 32\nINT64 storage bits = 64'
 expect_output "$mathematics/unit_conversion" $'1000\n100\n' 'Kilometers:[[:space:]]*1\.0'
 expect_output "$mathematics/unit_conversion" $'0.3048\n0\n' 'Feet:[[:space:]]*1\.0'
 expect_output "$mathematics/unit_conversion" $'1000\n100\n' 'Kelvin:[[:space:]]*373\.(149999|150000)'
 expect_output "$mathematics/unit_conversion" $'1000\n100\n' 'Fahrenheit:[[:space:]]*212\.0'
+expect_failure "$mathematics/unit_conversion" $'/\n' 'Expected a finite distance.'
+expect_failure "$mathematics/unit_conversion" $'1\nunknown\n' 'Expected a finite temperature.'
+expect_failure "$mathematics/unit_conversion" $'1e308\n0\n' 'Distance conversion exceeds the finite range.'
+expect_failure "$mathematics/unit_conversion" $'1\n1e308\n' 'Temperature conversion exceeds the finite range.'
 expect_output "$mathematics/circle_area" $'2\n' 'Area: +1\.2566371E\+01 m\^2'
 expect_failure "$mathematics/circle_area" $'-1\n' 'Radius is outside the supported range.'
+expect_exact exercises/02-mathematics/math_checks '' $'Sine: 0.5000000\nCosine: 0.8660254\nSquare root: 9.0\nLogarithm: 2.0'
 
 conditions=lessons/03-conditions
 expect_output "$conditions/measurement_validation" $'80\n' '^Within the example range$'
@@ -148,6 +160,9 @@ expect_failure "$conditions/scientific_calculator" $'/\n1\n0\n' 'Division by zer
 expect_failure "$conditions/scientific_calculator" $'log\n0\n' 'Logarithm requires a positive operand.'
 expect_failure "$conditions/scientific_calculator" $'sqrt\n-1\n' 'Square root requires a nonnegative operand.'
 expect_failure "$conditions/scientific_calculator" $'^\n' 'Unknown operation.'
+expect_failure "$conditions/scientific_calculator" "$(printf 'sqrt%13s' '!')"$'\n25\n' 'Use at most 16 characters for the operation.'
+expect_exact exercises/03-conditions/recording_rule '' \
+    $'Primary Backup Maintenance Allowed\nF F F F\nF T F T\nT F F T\nT T F T\nF F T F\nF T T F\nT F T F\nT T T F'
 
 loops=lessons/04-loops
 expect_output "$loops/arithmetic_mean" '' 'Mean: +7\.00 deg C'
@@ -156,6 +171,7 @@ expect_output "$loops/summation" '' '^Formula sum: 55$'
 expect_output "$loops/nested_loops" '' '^ +3 +6 +9 +12$'
 expect_output "$loops/geometric_series" '' '^Partial sum: +1\.992187500$'
 expect_output "$loops/iterative_square_root" '' '^Estimated square root: +1\.414213562373$'
+expect_exact exercises/04-loops/sum_range '' $'Loop sum: 325\nFormula sum: 325\nOdd sum: 169'
 
 arrays=lessons/05-arrays
 expect_output "$arrays/array_sections" '' '^Count: 5$'
@@ -167,6 +183,9 @@ expect_output "$arrays/measurement_statistics" '' '^Minimum in mV:[[:space:]]*98
 expect_output "$arrays/measurement_statistics" '' '^Maximum in mV:[[:space:]]*102\.00$'
 expect_output "$arrays/measurement_statistics" '' '^Mean in mV:[[:space:]]*100\.00$'
 expect_output "$arrays/measurement_statistics" '' '^Sample standard deviation in mV:[[:space:]]*2\.00$'
+expect_exact "$arrays/masked_arrays" '' $'Doubled positives = 8 0 14 0\nPacked positives = 4 7\nRestored positions = 4 0 7 0'
+expect_exact exercises/05-arrays/temperature_records '' \
+    $'First and last in deg C: 18 23\nSelected in deg C: 19 21 23\nSum in deg C: 63\nSelected in K: 292.15 294.15 296.15'
 
 vectors=lessons/06-vectors
 expect_output "$vectors/dot_products" '' '^Positive dot product \(intrinsic, loop\): +20\.00 +20\.00$'
@@ -179,14 +198,18 @@ expect_output "$vectors/vector_geometry" '' '^Lever length in m: +5\.00$'
 expect_output "$vectors/vector_geometry" '' '^Lever direction: +0\.60 +0\.80 +0\.00$'
 expect_output "$vectors/vector_geometry" '' '^Angle in deg: +36\.8699$'
 expect_output "$vectors/vector_geometry" '' '^Torque in N m: +0\.00 +0\.00 +15\.00$'
+expect_exact exercises/06-vectors/torque '' $'Torque in N m: 0 0 8\nSwapped in N m: 0 0 -8'
 
 matrices=lessons/07-matrices
 expect_block "$matrices/matrix_operations" '' $'A plus increments 2x3\n 2 3 4\n 5 6 7'
+expect_block "$matrices/matrix_operations" '' $'Row increments 2x3\n 10 10 10\n 20 20 20'
 expect_block "$matrices/matrix_operations" '' $'Transpose of A 3x2\n 1 4\n 2 5\n 3 6'
 expect_block "$matrices/matrix_operations" '' $'A times identity 2x3\n 1 2 3\n 4 5 6'
 expect_block "$matrices/matrix_operations" '' $'A times B (matmul) 2x2\n 58 64\n 139 154'
 expect_block "$matrices/matrix_operations" '' $'A times B (manual) 2x2\n 58 64\n 139 154'
 expect_output "$matrices/matrix_operations" '' '^Incompatible matrix shapes rejected\.$'
+expect_exact exercises/07-matrices/identity_transpose '' \
+    $'Left identity: T\nRight identity: T\nTranspose shape: 3 2\n1 4\n2 5\n3 6\nTranspose of product: T'
 
 procedures=lessons/08-procedures
 expect_output "$procedures/kinetic_energy" '' '^First trial in J:[[:space:]]*9\.00$'
@@ -195,12 +218,15 @@ expect_output "$procedures/kinetic_energy" '' '^Stationary trial in J:[[:space:]
 expect_output "$procedures/kinetic_energy" '' '^Negative mass rejected\.$'
 expect_output "$procedures/kinetic_energy" '' '^Missing speed rejected\.$'
 expect_output "$procedures/kinetic_energy" '' '^Total in J:[[:space:]]*17\.00$'
+expect_exact exercises/08-procedures/trial_momentum '' \
+    $'Energy in J: 6.0, momentum in kg m/s: 6.0\nEnergy in J: 24.0, momentum in kg m/s: 12.0\nEnergy in J: .0, momentum in kg m/s: .0\nTrial rejected.\nTotal in J: 30.0\nTrial rejected.\nEnergy in J: 1500000.0, momentum in kg m/s: 3000.0\nTrial rejected.'
 
 modules=lessons/09-modules
 expect_output "$modules/angle_report" '' '^Reading 7:[[:space:]]*90\.000 deg$'
 expect_output "$modules/angle_report" '' '^Reading in rad:[[:space:]]*1\.570796327$'
 expect_output "$modules/angle_report" '' '^Half-turn in deg:[[:space:]]*180\.000$'
 expect_output "$modules/angle_report" '' '^Negative quarter-turn in deg:[[:space:]]*-90\.000$'
+expect_exact exercises/09-modules/angle_round_trip '' $'Radians: -0.7853981634\nDegrees:  -45.0'
 
 files=lessons/10-file-io
 test_dir=$(mktemp -d "$bin_dir/checks.XXXXXX")
@@ -233,9 +259,18 @@ expect_csv_failure "$test_dir/malformed.csv" "$test_dir/rejected.csv" 'Invalid C
 expect_csv_failure "$test_dir/missing.csv" "$test_dir/rejected.csv" 'Could not open input CSV'
 printf 'id,value\n1,6\n' > "$test_dir/header.csv"
 expect_csv_failure "$test_dir/header.csv" "$test_dir/rejected.csv" 'Expected header'
+printf 'id,score\n1,\n' > "$test_dir/blank-score.csv"
+expect_csv_failure "$test_dir/blank-score.csv" "$test_dir/rejected.csv" 'Invalid CSV record at line 2.'
+printf 'id,score\n1,101\n' > "$test_dir/out-of-range.csv"
+expect_csv_failure "$test_dir/out-of-range.csv" "$test_dir/rejected.csv" 'Invalid CSV record at line 2.'
 test ! -e "$test_dir/rejected.csv"
 expect_csv_failure "$fixture" "$csv" 'Could not create output CSV'
 test "$(cat "$csv")" = "$expected"
+
+printf '5,10\n' >> "$fixture"
+expect_exact "$files/summarize_scores" '' 'Scores read: 5' "$fixture" "$test_dir/extended.csv"
+printf 'metric,value\ncount,5\nminimum,6.000\nmaximum,10.000\nmean,8.000\n' | cmp - "$test_dir/extended.csv"
+((tests += 1))
 
 strings=lessons/11-strings
 expect_exact "$strings/fixed_length" '' $'Initial = A\nPadded = [Ada   ]\nLEN = 6\nLEN_TRIM = 3\nPrefix = [Fortra]'
@@ -250,10 +285,16 @@ expect_exact "$string_exercises/name_label" $'  Ada Byron   \n' 'Name: Ada Byron
 expect_exact "$string_exercises/name_label" $'\n' 'Name is required.'
 expect_exact "$string_exercises/name_label" $'   \n' 'Name is required.'
 expect_exact "$string_exercises/name_label" '' 'Name is required.'
+expect_exact "$string_exercises/name_label" "$(printf '%40s' Ada)"$'\n' 'Name: Ada'
+expect_failure "$string_exercises/name_label" "$(printf '%41s' Ada)"$'\n' 'Use at most 40 characters.'
 expect_exact "$string_exercises/split_label" $'mode:edit\n' $'Key = mode\nValue = edit'
 expect_exact "$string_exercises/split_label" $'mode:\n' 'Expected key:value.'
 expect_exact "$string_exercises/split_label" $'mode\n' 'Expected key:value.'
+expect_exact "$string_exercises/split_label" $' :edit\n' 'Expected key:value.'
+expect_exact "$string_exercises/split_label" '' 'Expected key:value.'
+expect_failure "$string_exercises/split_label" "$(printf 'mode:%36s' edit)"$'\n' 'Use at most 40 characters.'
 expect_exact "$string_exercises/align_word" $'  draft\n' $'Left = [draft   ]\nRight = [   draft]\nWord length = 5'
+expect_failure "$string_exercises/align_word" '' 'Expected a word line.'
 
 types=lessons/12-derived-types
 expect_exact "$types/components" '' $'Title = Read chapter\nPinned before update = F\nPinned after update = T'
