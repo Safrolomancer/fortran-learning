@@ -10,7 +10,9 @@ program measurement_validation
     pressure_kpa = ieee_value(0.0_real64, ieee_quiet_nan)
     print '(a)', 'Enter a pressure reading in kPa:'
     read (*, *, iostat=status) pressure_kpa
-    if (status /= 0 .or. .not. ieee_is_finite(pressure_kpa)) then
+    if (status /= 0) then
+        print '(a)', 'Invalid reading'
+    else if (.not. ieee_is_finite(pressure_kpa)) then
         print '(a)', 'Invalid reading'
     else if (pressure_kpa < minimum_kpa .or. pressure_kpa > maximum_kpa) then
         print '(a)', 'Outside the example range'

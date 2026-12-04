@@ -13,5 +13,4 @@ program precision_example
 
     print *, "Single precision epsilon:", epsilon(single_value)
     print *, "Double precision epsilon:", epsilon(double_value)
-
 end program precision_example

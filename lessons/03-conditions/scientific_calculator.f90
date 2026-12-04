@@ -1,15 +1,16 @@
 program scientific_calculator
-    use iso_fortran_env, only: real64
+    use iso_fortran_env, only: iostat_eor, real64
     use ieee_arithmetic, only: ieee_is_finite, ieee_quiet_nan, ieee_value
     implicit none
 
-    character(len=16) :: operation
+    character(len=17) :: operation
     real(real64) :: left, right, answer
     integer :: status
 
     print '(a)', 'Enter an operation (+, -, *, /, sqrt, log):'
-    read (*, '(a)', iostat=status) operation
-    if (status /= 0) error stop 'Expected an operation.'
+    read (*, '(a)', advance='no', iostat=status) operation
+    if (status == 0) error stop 'Use at most 16 characters for the operation.'
+    if (status /= iostat_eor) error stop 'Expected an operation.'
     operation = adjustl(operation)
 
     select case (operation)
@@ -51,6 +52,7 @@ contains
         value = ieee_value(0.0_real64, ieee_quiet_nan)
         print '(a)', prompt
         read (*, *, iostat=read_status) value
-        if (read_status /= 0 .or. .not. ieee_is_finite(value)) error stop 'Expected a finite operand.'
+        if (read_status /= 0) error stop 'Expected a finite operand.'
+        if (.not. ieee_is_finite(value)) error stop 'Expected a finite operand.'
     end function read_operand
 end program scientific_calculator

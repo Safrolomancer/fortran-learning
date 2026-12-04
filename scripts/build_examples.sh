@@ -27,7 +27,7 @@ find "${source_dirs[@]}" -type d \( -name support -o -name optional -o -name fai
 while IFS= read -r -d '' source_file; do
     sources=("$repo_dir/$source_file")
     case "$source_file" in
-        lessons/09-modules/angle_report.f90)
+        lessons/09-modules/angle_report.f90|exercises/09-modules/angle_round_trip.f90)
             sources=("$repo_dir/lessons/09-modules/angle_math.f90" "${sources[@]}")
             ;;
         lessons/18-advanced-modern-fortran/submodule_report.f90)

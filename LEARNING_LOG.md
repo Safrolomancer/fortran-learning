@@ -44,3 +44,14 @@
 ### Next Stage
 
 1.2 — Fortran Syntax, Statements and Comments.
+
+## Study checklist
+
+The [roadmap](README.md#learning-roadmap) lists the material available. The entries above record personal work. Use this checklist for future study and add an entry with the date, files, and results when you complete an item.
+
+- [ ] Personally review types, kinds, input, and formatted output in topics 01–02.
+- [ ] Complete exercises on conditions, loops, arrays, and matrices in topics 03–05, then compare with the reference solutions.
+- [ ] Practise procedure arguments, separate module compilation, and file handling in topics 06–08.
+- [ ] Review character handling, derived types, allocatable storage, pointer lifetime, and error handling in topics 09–13.
+- [ ] Study polymorphism, generic resolution, IEEE arithmetic, and C bindings in topics 14–16.
+- [ ] Reproduce diagnostic and optimisation examples in topics 18–20 and compare the parallel examples in topic 17.

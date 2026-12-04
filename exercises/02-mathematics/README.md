@@ -1,5 +1,7 @@
 # Mathematics exercises
 
+**Objectives** Select numeric kinds, distinguish integer and real arithmetic, call mathematical intrinsics, and compare floating-point results with tolerances.
+
 ## Circle area
 
 Read a radius in meters and compute the area and circumference. Define `pi` as `acos(-1.0_real64)`. For `r = 3` m, expect approximately `28.27433388` m² and `18.84955592` m. For zero radius both results should be zero. Reject negative radii. [Circle area example](../../lessons/02-mathematics/circle_area.f90)
@@ -14,4 +16,15 @@ Convert 30° to radians and compute its sine and cosine. Check for approximately
 
 ## Numerical precision
 
-Compute `1/7` separately in `real32` and `real64`, with real literals of the intended kind. Print 17 decimal places and each kind's `epsilon`. Convert the single-precision result to `real64` and compare it with the original double-precision result. On IEEE binary32 and binary64, the absolute difference is about `6.39e-9`. [Precision example](../../lessons/02-mathematics/precision.f90)
+Compute `1/7` separately in `real32` and `real64`, with real literals of the intended kind. Print 17 decimal places and each kind's `epsilon`. Convert the single-precision result to `real64` and compare it with the original double-precision result. On IEEE binary32 and binary64, the absolute difference is about `6.39e-9`. Compare storage-size kinds with kinds selected by precision or range. [Precision example](../../lessons/02-mathematics/precision.f90) · [Kind selection example](../../lessons/02-mathematics/kind_selection.f90)
+
+## Reference solution
+
+Build from the repository root with `./scripts/build_examples.sh 02-mathematics`. Run `./build/examples/exercises/02-mathematics/math_checks` to see the [mathematical functions solution](math_checks.f90).
+
+```text
+Sine: 0.5000000
+Cosine: 0.8660254
+Square root: 9.0
+Logarithm: 2.0
+```

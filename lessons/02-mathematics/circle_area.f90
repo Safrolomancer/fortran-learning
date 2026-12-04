@@ -10,7 +10,8 @@ program circle_area
     radius_m = ieee_value(0.0_real64, ieee_quiet_nan)
     print '(a)', 'Enter a radius in meters:'
     read (*, *, iostat=status) radius_m
-    if (status /= 0 .or. .not. ieee_is_finite(radius_m)) error stop 'Expected a finite radius.'
+    if (status /= 0) error stop 'Expected a finite radius.'
+    if (.not. ieee_is_finite(radius_m)) error stop 'Expected a finite radius.'
     if (radius_m < 0.0_real64 .or. radius_m > sqrt(huge(radius_m)) / 2.0_real64) &
         error stop 'Radius is outside the supported range.'
 

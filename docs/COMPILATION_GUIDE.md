@@ -2,6 +2,8 @@
 
 Run these commands from the repository root. The scripts use Bash and GNU Fortran.
 
+On macOS with Homebrew, install GNU Fortran with `brew install gcc`. On Ubuntu 24.04, run `sudo apt-get update` and `sudo apt-get install gfortran`. Use `gfortran --version` to confirm that the executable is on your path. [Homebrew GCC formula](https://formulae.brew.sh/formula/gcc) · [Ubuntu CI setup](../.github/workflows/fortran.yml)
+
 ## Compile one example
 
 ```sh
@@ -70,9 +72,10 @@ The optional switches select a separate suite and a corresponding build director
 
 ```sh
 ./scripts/build_examples.sh
-printf 'id,score\n1,6\n2,7.5\n3,9\n4,7.5\n' > build/scores.csv
-./build/examples/lessons/10-file-io/summarize_scores build/scores.csv build/score-summary.csv
-cat build/score-summary.csv
+score_dir=$(mktemp -d build/scores.XXXXXX)
+printf 'id,score\n1,6\n2,7.5\n3,9\n4,7.5\n' > "$score_dir/scores.csv"
+./build/examples/lessons/10-file-io/summarize_scores "$score_dir/scores.csv" "$score_dir/summary.csv"
+cat "$score_dir/summary.csv"
 ```
 
-Choose an unused output path for each run. The example creates the output after validating all input records.
+Each run gets a fresh directory because the example uses `STATUS='NEW'` to protect existing output files. The program accepts a header `id,score` and unquoted data records of at most 128 characters with positive integer IDs and finite scores from 0 to 100. The summary contains a count of 4, minimum of 6, maximum of 9, and mean of 7.5.

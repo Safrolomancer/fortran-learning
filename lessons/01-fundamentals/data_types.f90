@@ -14,5 +14,6 @@ program data_types
     print *, "Logical:", system_ready
     print *, "Character:", trim(language)
     print *, "Complex:", z
-
+    print *, "Real and imaginary parts:", real(z), aimag(z)
+    print *, "Magnitude:", abs(z)
 end program data_types

@@ -14,6 +14,7 @@ program matrix_operations
     end do
 
     call print_matrix('A plus increments', a + increments)
+    call print_matrix('Row increments', spread([10, 20], dim=2, ncopies=size(a, 2)))
     call print_matrix('Transpose of A', transpose(a))
     call print_matrix('A times identity', matmul(a, identity))
     call print_matrix('A times B (matmul)', matmul(a, b))
